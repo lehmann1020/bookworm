@@ -33,8 +33,11 @@ Vite + React + React Router DOM on Vercel; Supabase (Postgres, Auth, PostgREST v
 
 ## Decisions
 These rules are for the Edge Functions.
-- Title search is `intitle:"<what the reader typed>"`.
-- Genres: Adventure `subject:adventure`, Technology `subject:technology`, Horror `subject:horror`, Sci-Fi `subject:"science fiction"`, Fiction `subject:fiction`, Non-Fiction `subject:nonfiction`. Home is `subject:technology`.
+- Measured with curl `--data-urlencode` (2026-10-25): `intitle:"Dune"` 0, `Dune` 363, `"Dune"` 363; `subject:technology` 0, `technology` 658; `subject:horror` 0, `horror` 356. So neither `intitle:` nor `subject:` is used.
+- Title search sends the reader's text as a quoted phrase, `"<what the reader typed>"`, with no `intitle:`. Quotes are stripped from their text first, so they can't close the phrase and add operators like `inauthor:`. Because a plain phrase also matches authors and descriptions, the function then drops every book whose title does not contain the typed text, ignoring capital letters, accents (`pokemon` matches `Pokémon`) and straight vs curly apostrophes. That keeps search title-only.
+- Fiction vs Non-Fiction: Google splits "non-fiction" into "non" + "fiction", so plain `fiction` also returns non-fiction books. The function checks each book's Google categories (hyphens and spaces ignored, so "Non-Fiction" = "Nonfiction"): Fiction keeps a book only if a category contains "fiction" but not "nonfiction" (e.g. "Juvenile Fiction"); Non-Fiction drops a book whose category is fiction. Books with no categories are kept on both pages, so a few mismatches can still get through.
+- `hasMore` comes from Google's page before these filters, so Load more keeps moving. A search, Fiction, or Non-Fiction page can return `items: []` with `hasMore: true`; the front end must not treat that as "no results" and should still show Load more.
+- Genres and Home send plain words, no `subject:`: Adventure `adventure`, Technology `technology`, Horror `horror`, Sci-Fi `"science fiction"`, Fiction `fiction`, Non-Fiction `nonfiction`. Home is `technology`. Tradeoff: a plain word can match a book that only mentions it in the description, so genre pages are looser than a real subject filter. Accepted because `subject:` returns nothing.
 - Load more asks for 20 books at a time and stops after page 24.
 
 ## Database decisions
