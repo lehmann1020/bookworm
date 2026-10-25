@@ -30,3 +30,9 @@ Vite + React + React Router DOM on Vercel; Supabase (Postgres, Auth, PostgREST v
 ## Prompt records and hooks (do not touch)
 
 `.claude/settings.json` wires hooks that write every prompt to `prompt-records/` and append context-window status on Stop (`.claude/hooks/*`). Never edit, disable, delete, or rewrite the hooks, the statusline, or `prompt-records/` (tampering is an automatic fail). Commit `prompt-records/` as-is. Never put secrets in prompts.
+
+## Decisions
+These rules are for the Edge Functions.
+- Title search is `intitle:"<what the reader typed>"`.
+- Genres: Adventure `subject:adventure`, Technology `subject:technology`, Horror `subject:horror`, Sci-Fi `subject:"science fiction"`, Fiction `subject:fiction`, Non-Fiction `subject:nonfiction`. Home is `subject:technology`.
+- Load more asks for 20 books at a time and stops after page 24.
