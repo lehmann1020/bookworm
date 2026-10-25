@@ -2,7 +2,7 @@
 
 ## Status
 
-BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). So far the repo contains planning docs and Claude Code config only; there is no app code, `package.json`, or `supabase/` directory yet. Update this file with real build/lint/test commands once the Vite app is scaffolded.
+BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The repo contains planning docs, Claude Code config, and `supabase/migrations/` (profiles, library_items, and a revoke on `rls_auto_enable`; `logs` is next). There is no app code or `package.json` yet. Update this file with real build/lint/test commands once the Vite app is scaffolded.
 
 Planning docs live in `docs/planning/` (user stories, page access table, 8-questions brief, wireframes PNGs). Check them before designing pages or flows.
 
@@ -36,3 +36,11 @@ These rules are for the Edge Functions.
 - Title search is `intitle:"<what the reader typed>"`.
 - Genres: Adventure `subject:adventure`, Technology `subject:technology`, Horror `subject:horror`, Sci-Fi `subject:"science fiction"`, Fiction `subject:fiction`, Non-Fiction `subject:nonfiction`. Home is `subject:technology`.
 - Load more asks for 20 books at a time and stops after page 24.
+
+## Database decisions
+- `profiles.id` references `auth.users(id)`. It is readable by everyone and holds only a display name (required, 1–40 characters, trimmed, not unique). A trigger on `auth.users` creates the row from the `display_name` signup metadata and aborts signup if it is missing. The email is never used. The signup form must send `display_name` in `options.data`.
+- `library_items` and `logs` reference `profiles(id)` with `on delete cascade`. Primary keys are uuid. `volume_id` is the Google Books id (text).
+- `library_items`: `unique (user_id, volume_id)`. Status is `want_to_read`, `reading`, or `finished`. A reader can change only `status` on an existing row. `anon` has no access.
+- `logs` (migration 3): composite FK `(user_id, volume_id)` references `library_items (user_id, volume_id)` on delete cascade, plus a separate FK from `logs.user_id` to `profiles(id)` so the book page can embed the display name. A reader can write several logs per book. Only `body` and `rating` (1–5, optional) are editable. Public read, owner-only write.
+- The library stores no title or cover. The library page gets them from the Edge Function, loading 20 at a time with at most about 4 requests in flight. A 429 gets one retry in the function, then a per-card "Details unavailable" with Retry.
+- `public.rls_auto_enable()` (a project helper) has `EXECUTE` revoked from `public`, `anon` and `authenticated`. Leave it alone.
