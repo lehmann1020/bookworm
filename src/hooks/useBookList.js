@@ -1,32 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { toError } from './bookErrors'
 
 // Shared by Home, Search and Genre. The caller passes fetchPage(page), which
 // returns { items, page, hasMore }, and deps: when deps change the list resets
 // and page 1 is fetched again. Set enabled to false to skip fetching.
 
 const MAX_PAGE = 24
-
-function toError(err) {
-  const code = err?.code ?? 'REQUEST_FAILED'
-  const rateLimited = code === 'RATE_LIMITED' || err?.status === 429
-  const upstream =
-    code === 'UPSTREAM_ERROR' ||
-    code === 'UPSTREAM_TIMEOUT' ||
-    err?.status === 502 ||
-    err?.status === 504
-
-  let message = 'Could not load books. Try again.'
-  if (rateLimited) {
-    message = 'Too many requests. Please try again in a few seconds.'
-  } else if (upstream && err?.message) {
-    // The function's own text, e.g. "Google Books is unavailable right now."
-    message = err.message
-  } else if (code === 'REQUEST_FAILED') {
-    // No reply from the function at all: a real network failure.
-    message = 'Could not load books. Check your connection and try again.'
-  }
-  return { code, rateLimited, message }
-}
 
 export default function useBookList(fetchPage, deps = [], enabled = true) {
   const [books, setBooks] = useState([])

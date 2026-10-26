@@ -6,7 +6,7 @@ export default function NotFound() {
       <h1>Page not found</h1>
       <p className="status">We could not find that page.</p>
       <p className="status">
-        <Link className="text-link" to="/">
+        <Link className="btn btn-link" to="/">
           Back to Home
         </Link>
       </p>
