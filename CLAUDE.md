@@ -2,7 +2,7 @@
 
 ## Status
 
-BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The Vite app has its public pages (Home, Search, Genre, Book, NotFound) and auth (sign up, log in, log out, session kept on refresh) built, with the nav bar, route guards and API service files in place. My Library (`/library`) is built too, so every route has a real page. The database migrations (`profiles`, `library_items`, `logs`, and a revoke on `rls_auto_enable`) and the `books` Edge Function are done. Next: browser testing with a real account.
+BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The Vite app has its public pages (Home, Search, Genre, Book, NotFound) and auth (sign up, log in, log out, session kept on refresh) built, with the nav bar, route guards and API service files in place. My Library (`/library`) is built too, so every route has a real page. The database migrations (`profiles`, `library_items`, `logs`, and a revoke on `rls_auto_enable`) and the `books` Edge Function are done. The app is done and live at https://bookworm-deploy.vercel.app.
 
 Planning docs live in `docs/planning/` (user stories, page access table, 8-questions brief, wireframes PNGs). Check them before designing pages or flows.
 
