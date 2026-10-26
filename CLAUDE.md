@@ -2,7 +2,7 @@
 
 ## Status
 
-BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The Vite app is scaffolded: every route in `docs/planning/pages-access.md` is a placeholder page, with route guards and the API service files in place. The database migrations (`profiles`, `library_items`, `logs`, and a revoke on `rls_auto_enable`) and the `books` Edge Function are done. Next: real pages, then auth forms and the library.
+BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The Vite app has its public pages (Home, Search, Genre, Book, NotFound) and auth (sign up, log in, log out, session kept on refresh) built, with the nav bar, route guards and API service files in place. Library is still a placeholder page. The database migrations (`profiles`, `library_items`, `logs`, and a revoke on `rls_auto_enable`) and the `books` Edge Function are done. Next: the library.
 
 Planning docs live in `docs/planning/` (user stories, page access table, 8-questions brief, wireframes PNGs). Check them before designing pages or flows.
 
@@ -24,12 +24,12 @@ Vite + React + React Router DOM on Vercel; Supabase (Postgres, Auth, PostgREST v
 
 ## Layout
 
-- `src/components/`: shared components (`RequireAuth`, `RequireGuest` route guards).
-- `src/pages/`: one placeholder page per route (Home, Search, Genre, Book, Library, Login, Signup, NotFound).
+- `src/components/`: shared components: `Layout` and `NavBar` (the nav wraps every route), the `RequireAuth` and `RequireGuest` route guards, `BookGrid`, `BookCard`, `BookCover`, `LogList` and `FormField`.
+- `src/pages/`: one page per route (Home, Search, Genre, Book, Login, Signup, NotFound). Only Library is still a placeholder.
 - `src/services/`: API files.
   - `supabase.js`: the Supabase client. Uses only the public URL and anon key.
   - `booksApi.js`: the only file that calls the `books` Edge Function (home, genre, search, book). Works logged out.
-  - `bookwormApi.js`: empty for now. It will hold the Supabase table calls for `profiles`, `library_items` and `logs`.
+  - `bookwormApi.js`: the Supabase table calls. It has `getBookLogs` (`logs` plus `profiles(display_name)`) and `getMyProfile` (own `display_name`). The `library_items` calls will go here.
 - `src/state/`: `AuthContext.jsx`, the session provider with a `loading` flag. Guards wait for it before redirecting.
 - `public/`: static assets (favicon).
 - `supabase/migrations/`: SQL migrations (profiles, library_items, logs, rls_auto_enable revoke).
@@ -84,3 +84,5 @@ These rules are for the Edge Functions.
 - Search keeps the term in `?q=` (the URL is the source of truth) and pushes a history entry per search. Empty or whitespace input and terms over 100 characters are blocked in the form with a message and never call the function; there is no `maxLength`, so a long paste gets a message instead of being cut. With no `q` it fetches nothing and shows a prompt. It reuses `useBookList` (deps `[q]`, `enabled`) and `BookGrid`.
 - Genres live in `src/genres.js` (slug + name; `findGenre` lowercases the slug, so `/genre/Horror` opens Horror and the lowercased slug is what goes to the function and the hook deps). An unknown genre renders `NotFound` in place with no request and no redirect. The page shows six genre chips with `aria-current` on the current one.
 - The book page loads its book (`useBook`, via `booksApi`) and its logs (`useBookLogs`, via `bookwormApi.getBookLogs`: `logs` plus `profiles(display_name)` only, 50 newest) in separate hooks, so a logs failure never hides the book. The logs request starts only after the book has loaded. `NOT_FOUND`/`INVALID_ID` shows "Book not found." with no Retry; other errors use the shared messages in `src/hooks/bookErrors.js` and keep Retry.
+- Auth stays in `src/state/AuthContext.jsx` (`session, user, displayName, loading, signUp, signIn, signOut`). The display name is read from the reader's own `profiles` row (`bookwormApi.getMyProfile`), falling back to "Account"; the email is never shown. A signup that returns no session shows "Check your email" and is not treated as logged in; an obfuscated duplicate (`identities: []`) is mapped to "already exists". Error text comes from `src/services/authErrors.js`; raw Supabase messages are never shown.
+- `Layout` (skip link + `NavBar`) wraps every route. `RequireAuth` sends `state.from` to `/login`; login, signup and `RequireGuest` all go to that path if it is a same-origin path (one leading "/", not "//" or "/\"), else `/library`. The nav shows no auth links while `loading`, so "Log in" never flashes.

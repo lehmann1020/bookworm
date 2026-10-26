@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
 import RequireGuest from './components/RequireGuest'
 import Book from './pages/Book'
@@ -13,18 +14,20 @@ import Signup from './pages/Signup'
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/search" element={<Search />} />
-      <Route path="/genre/:genre" element={<Genre />} />
-      <Route path="/books/:id" element={<Book />} />
-      <Route element={<RequireAuth />}>
-        <Route path="/library" element={<Library />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/search" element={<Search />} />
+        <Route path="/genre/:genre" element={<Genre />} />
+        <Route path="/books/:id" element={<Book />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/library" element={<Library />} />
+        </Route>
+        <Route element={<RequireGuest />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
       </Route>
-      <Route element={<RequireGuest />}>
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-      </Route>
-      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

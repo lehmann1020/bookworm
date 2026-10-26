@@ -4,6 +4,18 @@ import { supabase } from './supabase'
 
 const LOGS_LIMIT = 50
 
+// The signed-in reader's own display name. Reads display_name only, never an
+// email (profiles has no email column).
+export async function getMyProfile(userId) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('display_name')
+    .eq('id', userId)
+    .single()
+  if (error) throw new Error(error.message)
+  return { displayName: data.display_name }
+}
+
 // Everyone's logs for one book, newest first. Reads only logs and the author's
 // display name (profiles.display_name). Never library_items, never an email.
 export async function getBookLogs(volumeId) {
