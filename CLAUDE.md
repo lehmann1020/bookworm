@@ -73,3 +73,11 @@ These rules are for the Edge Functions.
 - `logs` (migration 3): composite FK `(user_id, volume_id)` references `library_items (user_id, volume_id)` on delete cascade, plus a separate FK from `logs.user_id` to `profiles(id)` so the book page can embed the display name. A reader can write several logs per book. Only `body` and `rating` (1–5, optional) are editable. Public read, owner-only write.
 - The library stores no title or cover. The library page gets them from the Edge Function, loading 20 at a time with at most about 4 requests in flight. A 429 gets one retry in the function, then a per-card "Details unavailable" with Retry.
 - `public.rls_auto_enable()` (a project helper) has `EXECUTE` revoked from `public`, `anon` and `authenticated`. Leave it alone.
+
+## Front-end decisions
+- `src/hooks/useBookList.js` is the one list hook for Home, Search and Genre: `useBookList(fetchPage, deps, enabled)`. It returns `books, page, hasMore, loading, error, loaded, loadMore, retry`. `src/state/` stays for the login session only.
+- Stale responses are ignored with a request counter that is bumped on every fetch, input change and unmount. Load more dedupes by book id.
+- The empty state shows only when a page has loaded with no items and `hasMore` is false. An empty page with `hasMore: true` shows a hint and keeps Load more.
+- A 429 is detected from `err.code === 'RATE_LIMITED'` (or status 429) and shows "try again in a few seconds". Errors always offer Retry.
+- `BookGrid` renders the list states and Load more for every page; `BookCard` handles a missing cover or author.
+- Styling is plain CSS in `src/index.css`: dark background, covers as the main visual. The wireframe's hand-drawn look is not copied. The nav bar comes after Home.
