@@ -24,12 +24,12 @@ Vite + React + React Router DOM on Vercel; Supabase (Postgres, Auth, PostgREST v
 
 ## Layout
 
-- `src/components/`: shared components: `Layout` and `NavBar` (the nav wraps every route), the `RequireAuth` and `RequireGuest` route guards, `BookGrid`, `BookCard`, `BookCover`, `LogList` and `FormField`.
+- `src/components/`: shared components: `Layout` and `NavBar` (the nav wraps every route), the `RequireAuth` and `RequireGuest` route guards, `BookGrid`, `BookCard`, `BookCover`, `LogList`, `LogForm`, `LibraryControls`, `ConfirmInline` and `FormField`.
 - `src/pages/`: one page per route (Home, Search, Genre, Book, Login, Signup, NotFound). Only Library is still a placeholder.
 - `src/services/`: API files.
   - `supabase.js`: the Supabase client. Uses only the public URL and anon key.
   - `booksApi.js`: the only file that calls the `books` Edge Function (home, genre, search, book). Works logged out.
-  - `bookwormApi.js`: the Supabase table calls. It has `getBookLogs` (`logs` plus `profiles(display_name)`) and `getMyProfile` (own `display_name`). The `library_items` calls will go here.
+  - `bookwormApi.js`: the Supabase table calls. It has `getBookLogs` (`logs` plus `profiles(display_name)`) and `getMyProfile` (own `display_name`). It also has the `library_items` calls (the reader's own row only) and the log writes (add, edit, delete).
 - `src/state/`: `AuthContext.jsx`, the session provider with a `loading` flag. Guards wait for it before redirecting.
 - `public/`: static assets (favicon).
 - `supabase/migrations/`: SQL migrations (profiles, library_items, logs, rls_auto_enable revoke).
@@ -86,3 +86,5 @@ These rules are for the Edge Functions.
 - The book page loads its book (`useBook`, via `booksApi`) and its logs (`useBookLogs`, via `bookwormApi.getBookLogs`: `logs` plus `profiles(display_name)` only, 50 newest) in separate hooks, so a logs failure never hides the book. The logs request starts only after the book has loaded. `NOT_FOUND`/`INVALID_ID` shows "Book not found." with no Retry; other errors use the shared messages in `src/hooks/bookErrors.js` and keep Retry.
 - Auth stays in `src/state/AuthContext.jsx` (`session, user, displayName, loading, signUp, signIn, signOut`). The display name is read from the reader's own `profiles` row (`bookwormApi.getMyProfile`), falling back to "Account"; the email is never shown. A signup that returns no session shows "Check your email" and is not treated as logged in; an obfuscated duplicate (`identities: []`) is mapped to "already exists". Error text comes from `src/services/authErrors.js`; raw Supabase messages are never shown.
 - `Layout` (skip link + `NavBar`) wraps every route. `RequireAuth` sends `state.from` to `/login`; login, signup and `RequireGuest` all go to that path if it is a same-origin path (one leading "/", not "//" or "/\"), else `/library`. The nav shows no auth links while `loading`, so "Log in" never flashes.
+- Library reads and writes are always scoped to the reader's own `user_id` and `volume_id`, and the Book page reads only that one row (`useLibraryItem`, started once the book is loaded and the reader is known; nothing is read when logged out). Updates are pessimistic: the saved value shows only after the server confirms, and a write that changes no rows is reported as an error. Removing a book asks first (inline panel).
+- `logs.user_id` has no default, so a new log is inserted with the reader's `user_id`; RLS requires it to equal the signed-in reader. After any log change the list is re-fetched (`useBookLogs` retry), so the cascade after removing a book (only that reader's logs) shows up. Edit and Delete appear only on the reader's own rows: UX only, RLS is the real authorization.
