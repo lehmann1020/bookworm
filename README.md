@@ -1,3 +1,5 @@
+Live site: https://bookworm-deploy.vercel.app
+
 # BookWorm
 
 Build **BookWorm**, a Netflix-style book browsing app where anyone can discover books and read other readers' logs, and signed-in users can build a personal library and write logs about what they read.
