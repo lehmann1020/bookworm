@@ -2,13 +2,39 @@
 
 ## Status
 
-BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The repo contains planning docs, Claude Code config, and `supabase/migrations/` (profiles, library_items, and a revoke on `rls_auto_enable`; `logs` is next). There is no app code or `package.json` yet. Update this file with real build/lint/test commands once the Vite app is scaffolded.
+BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The Vite app is scaffolded: every route in `docs/planning/pages-access.md` is a placeholder page, with route guards and the API service files in place. The database migrations (`profiles`, `library_items`, `logs`, and a revoke on `rls_auto_enable`) and the `books` Edge Function are done. Next: real pages, then auth forms and the library.
 
 Planning docs live in `docs/planning/` (user stories, page access table, 8-questions brief, wireframes PNGs). Check them before designing pages or flows.
 
 ## Stack
 
 Vite + React + React Router DOM on Vercel; Supabase (Postgres, Auth, PostgREST via `supabase-js`, Edge Functions); Google Books API as the only third-party API. No WebSockets, Realtime, Redis, or caching.
+
+## Commands
+
+- `npm install`: install dependencies.
+- `npm run dev`: Vite dev server. Needs `.env` copied from `.env.example` with the public Supabase URL and anon key; `supabase.js` throws without them.
+- `npm run build`: production build to `dist/`.
+- `npm run preview`: serve the built `dist/`.
+- `npm run lint`: `oxlint`. It also scans `supabase/functions`.
+- There is no test script yet.
+- `supabase migration new <name>`: create a migration file (use the `new-migration` skill).
+- `supabase db push --dry-run`, then `supabase db push`: apply migrations after approval. Needs `supabase link` or `SUPABASE_DB_PASSWORD` set by the user, never written to a file.
+- `supabase functions deploy books --no-verify-jwt`: deploy the Edge Function (anonymous-callable).
+
+## Layout
+
+- `src/components/`: shared components (`RequireAuth`, `RequireGuest` route guards).
+- `src/pages/`: one placeholder page per route (Home, Search, Genre, Book, Library, Login, Signup, NotFound).
+- `src/services/`: API files.
+  - `supabase.js`: the Supabase client. Uses only the public URL and anon key.
+  - `booksApi.js`: the only file that calls the `books` Edge Function (home, genre, search, book). Works logged out.
+  - `bookwormApi.js`: empty for now. It will hold the Supabase table calls for `profiles`, `library_items` and `logs`.
+- `src/state/`: `AuthContext.jsx`, the session provider with a `loading` flag. Guards wait for it before redirecting.
+- `public/`: static assets (favicon).
+- `supabase/migrations/`: SQL migrations (profiles, library_items, logs, rls_auto_enable revoke).
+- `supabase/functions/books/`: the Edge Function. `index.ts` is the handler, `validate.ts` checks input, `google.ts` calls Google Books, `shape.ts` shapes the response.
+- `supabase/config.toml`: Supabase CLI config (`verify_jwt = false` for `books`).
 
 ## Architecture constraints (non-negotiable)
 
