@@ -111,6 +111,43 @@ a {
   font-style: italic;
 }
 
+.search-form {
+  margin: 16px 0 24px;
+}
+
+.search-form label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.search-input {
+  flex: 1 1 260px;
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid #3a3f4b;
+  border-radius: 8px;
+}
+
+.search-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: var(--danger);
+}
+
 .status {
   text-align: center;
   color: var(--muted);

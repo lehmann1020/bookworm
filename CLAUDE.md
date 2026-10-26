@@ -78,6 +78,7 @@ These rules are for the Edge Functions.
 - `src/hooks/useBookList.js` is the one list hook for Home, Search and Genre: `useBookList(fetchPage, deps, enabled)`. It returns `books, page, hasMore, loading, error, loaded, loadMore, retry`. `src/state/` stays for the login session only.
 - Stale responses are ignored with a request counter that is bumped on every fetch, input change and unmount. Load more dedupes by book id.
 - The empty state shows only when a page has loaded with no items and `hasMore` is false. An empty page with `hasMore: true` shows a hint and keeps Load more.
-- A 429 is detected from `err.code === 'RATE_LIMITED'` (or status 429) and shows "try again in a few seconds". Errors always offer Retry.
+- A 429 is detected from `err.code === 'RATE_LIMITED'` (or status 429) and shows "try again in a few seconds". Errors always offer Retry. A 502/504 shows the function's own message; "check your connection" is only for a network failure (`REQUEST_FAILED`).
 - `BookGrid` renders the list states and Load more for every page; `BookCard` handles a missing cover or author.
 - Styling is plain CSS in `src/index.css`: dark background, covers as the main visual. The wireframe's hand-drawn look is not copied. The nav bar comes after Home.
+- Search keeps the term in `?q=` (the URL is the source of truth) and pushes a history entry per search. Empty or whitespace input and terms over 100 characters are blocked in the form with a message and never call the function; there is no `maxLength`, so a long paste gets a message instead of being cut. With no `q` it fetches nothing and shows a prompt. It reuses `useBookList` (deps `[q]`, `enabled`) and `BookGrid`.
