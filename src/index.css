@@ -249,6 +249,73 @@ a {
   background: var(--danger);
 }
 
+.library-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.library-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+.library-cover .book-cover {
+  width: 96px;
+  box-shadow: none;
+  background: #2a2e37;
+}
+
+.library-body {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.library-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+a.library-title:hover {
+  text-decoration: underline;
+}
+
+.library-body .field {
+  width: 100%;
+}
+
+.skeleton {
+  width: 100%;
+  height: 100%;
+  background: #2a2e37;
+}
+
+.skeleton-line {
+  height: 1rem;
+  width: 70%;
+  border-radius: 4px;
+  background: #2a2e37;
+}
+
+.skeleton-line.short {
+  width: 40%;
+}
+
+.empty-actions {
+  justify-content: center;
+}
+
 .log-form {
   display: grid;
   gap: 12px;

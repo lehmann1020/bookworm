@@ -2,7 +2,7 @@
 
 ## Status
 
-BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The Vite app has its public pages (Home, Search, Genre, Book, NotFound) and auth (sign up, log in, log out, session kept on refresh) built, with the nav bar, route guards and API service files in place. Library is still a placeholder page. The database migrations (`profiles`, `library_items`, `logs`, and a revoke on `rls_auto_enable`) and the `books` Edge Function are done. Next: the library.
+BookWorm is a graded assessment project (see `README.md` and `docs/assignment-requirements.md` for the full spec and rubric). The Vite app has its public pages (Home, Search, Genre, Book, NotFound) and auth (sign up, log in, log out, session kept on refresh) built, with the nav bar, route guards and API service files in place. My Library (`/library`) is built too, so every route has a real page. The database migrations (`profiles`, `library_items`, `logs`, and a revoke on `rls_auto_enable`) and the `books` Edge Function are done. Next: browser testing with a real account.
 
 Planning docs live in `docs/planning/` (user stories, page access table, 8-questions brief, wireframes PNGs). Check them before designing pages or flows.
 
@@ -24,8 +24,8 @@ Vite + React + React Router DOM on Vercel; Supabase (Postgres, Auth, PostgREST v
 
 ## Layout
 
-- `src/components/`: shared components: `Layout` and `NavBar` (the nav wraps every route), the `RequireAuth` and `RequireGuest` route guards, `BookGrid`, `BookCard`, `BookCover`, `LogList`, `LogForm`, `LibraryControls`, `ConfirmInline` and `FormField`.
-- `src/pages/`: one page per route (Home, Search, Genre, Book, Login, Signup, NotFound). Only Library is still a placeholder.
+- `src/components/`: shared components: `Layout` and `NavBar` (the nav wraps every route), the `RequireAuth` and `RequireGuest` route guards, `BookGrid`, `BookCard`, `BookCover`, `LogList`, `LogForm`, `LibraryControls`, `LibraryCard`, `StatusSelect`, `ConfirmInline` and `FormField`.
+- `src/pages/`: one page per route (Home, Search, Genre, Book, Library, Login, Signup, NotFound).
 - `src/services/`: API files.
   - `supabase.js`: the Supabase client. Uses only the public URL and anon key.
   - `booksApi.js`: the only file that calls the `books` Edge Function (home, genre, search, book). Works logged out.
@@ -88,3 +88,5 @@ These rules are for the Edge Functions.
 - `Layout` (skip link + `NavBar`) wraps every route. `RequireAuth` sends `state.from` to `/login`; login, signup and `RequireGuest` all go to that path if it is a same-origin path (one leading "/", not "//" or "/\"), else `/library`. The nav shows no auth links while `loading`, so "Log in" never flashes.
 - Library reads and writes are always scoped to the reader's own `user_id` and `volume_id`, and the Book page reads only that one row (`useLibraryItem`, started once the book is loaded and the reader is known; nothing is read when logged out). Updates are pessimistic: the saved value shows only after the server confirms, and a write that changes no rows is reported as an error. Removing a book asks first (inline panel).
 - `logs.user_id` has no default, so a new log is inserted with the reader's `user_id`; RLS requires it to equal the signed-in reader. After any log change the list is re-fetched (`useBookLogs` retry), so the cascade after removing a book (only that reader's logs) shows up. Edit and Delete appear only on the reader's own rows: UX only, RLS is the real authorization.
+- My Library reads its list (`getMyLibraryPage`: `volume_id, status, created_at`, 20 per page with one extra row to detect more) with no `user_id` filter, because RLS is the authorization; the status change and remove calls stay scoped by `user_id` + `volume_id`. It reuses `useBookList` (with an additive `mutate`); the status filter is server-side and lives in `?status=`. A removed-count ref shifts the next offset so no row is skipped, and a range error past the end counts as an empty page.
+- Library details (title, authors, cover) load through `useBookDetails` from the books function: at most 4 in flight, component state only, keyed by volume id. Any failure, including NOT_FOUND, shows "Details unavailable" with Retry on that card; status, Remove and Open book still work. A card leaves only after the server confirms.

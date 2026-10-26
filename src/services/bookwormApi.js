@@ -47,6 +47,39 @@ export async function getMyLibraryItem(userId, volumeId) {
   return data
 }
 
+// One page of the signed-in reader's library, newest first. There is no user_id
+// filter on purpose: Row Level Security returns only this reader's rows, and it
+// is the authorization. Selects volume_id, status and created_at only. Asks for
+// one extra row to know whether more exist.
+export async function getMyLibraryPage({ status, offset, limit = 20 }) {
+  let query = supabase
+    .from('library_items')
+    .select('volume_id, status, created_at')
+    .order('created_at', { ascending: false })
+    .order('volume_id', { ascending: false })
+    .range(offset, offset + limit)
+  if (status) query = query.eq('status', status)
+
+  const { data, error } = await query
+  if (error) {
+    // Paging past the end is an empty page, not a failure.
+    if (error.code === 'PGRST103' || error.status === 416) {
+      return { items: [], hasMore: false }
+    }
+    throw dbError(error)
+  }
+  const rows = data ?? []
+  return {
+    items: rows.slice(0, limit).map((row) => ({
+      id: row.volume_id,
+      volumeId: row.volume_id,
+      status: row.status,
+      createdAt: row.created_at,
+    })),
+    hasMore: rows.length > limit,
+  }
+}
+
 // Inserts user_id and volume_id (and status only if given; the column default
 // is want_to_read).
 export async function addToLibrary(userId, volumeId, status) {

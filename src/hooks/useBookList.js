@@ -87,5 +87,9 @@ export default function useBookList(fetchPage, deps = [], enabled = true) {
     run(pageRef.current + 1, false)
   }, [run])
 
-  return { books, page, hasMore, loading, error, loaded, loadMore, retry }
+  // Lets a page change the loaded list in place (for example when a card is
+  // removed). Pages that do not use it are unaffected.
+  const mutate = useCallback((updater) => setBooks(updater), [])
+
+  return { books, page, hasMore, loading, error, loaded, loadMore, retry, mutate }
 }
