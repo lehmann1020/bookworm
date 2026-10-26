@@ -23,7 +23,10 @@ export default function BookCard({ book }) {
         )}
       </div>
       <span className="book-title">{book.title}</span>
-      <span className={authors.length ? 'book-author' : 'book-author muted'}>
+      <span
+        className={authors.length ? 'book-author' : 'book-author muted'}
+        title={authors.length ? authors.join(', ') : undefined}
+      >
         {authors.length ? authors.join(', ') : 'Author unknown'}
       </span>
     </Link>
