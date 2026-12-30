@@ -1,63 +1,61 @@
-Live site: https://bookworm-deploy.vercel.app
-
-The assignment writeup is in `docs/assignment-requirements.md`.
-
 # BookWorm
 
-BookWorm is a book browsing app. Anyone can search for books or browse them by genre and read other readers' logs. Signed-in readers can build a private library and write logs about what they read.
+BookWorm is a book browsing app. Anyone can search for books, browse by genre and read other readers' logs. Signed-in readers can build a private library and write logs about what they read.
 
-## Stack
+![BookWorm home page](./docs/screenshot.png)
 
-- Vite, React and React Router DOM
-- Supabase: Postgres, Auth, PostgREST (through `supabase-js`) and Edge Functions
-- Google Books API, called only from a Supabase Edge Function
-- Vercel for hosting
+**Live site:** https://bookworm-deploy.vercel.app
 
-## Run it locally
+## Features
 
-1. Clone the repo and go into the folder.
-2. Install the dependencies:
+- Search books and browse by genre (data from the Google Books API)
+- Sign up and log in with email
+- A private library per reader, with a reading status for each book
+- Public logs: readers write, edit and delete logs on books in their library, and anyone can read them
+- Signed-in-only and guest-only routes, plus a 404 page
 
-   ```
-   npm install
-   ```
+## Tech stack
 
-3. Copy the example env file:
-
-   ```
-   cp .env.example .env
-   ```
-
-4. Open your Supabase project dashboard and copy two values into `.env`:
-   - The project URL goes in `VITE_SUPABASE_URL`. It ends in `supabase.co` and has no `/rest/v1` on the end.
-   - The publishable key goes in `VITE_SUPABASE_ANON_KEY`. The variable name says "anon", but this is the publishable key. Do not use the secret key.
-5. Start the dev server:
-
-   ```
-   npm run dev
-   ```
-
-The app will not start without both values in `.env`.
-
-## Where the secrets live
-
-| Secret | Where it lives |
-|---|---|
-| Google Books API key | Only as a Supabase secret, used by the `books` Edge Function |
-| Supabase URL and publishable key | The React app (`.env` locally) and Vercel environment variables |
-
-The Google Books key is never in the React app, in a `VITE_` variable, or in the repo. The React app and Vercel get only the Supabase URL and the publishable key. `.env` is gitignored, and `.env.example` has blank values.
+- **Front end:** Vite, React 19, React Router
+- **Back end:** Supabase (Postgres, Auth, auto-generated REST API through `supabase-js`, Edge Functions)
+- **External API:** Google Books, called only from a Supabase Edge Function (`supabase/functions/books`), so the API key never reaches the browser
+- **Hosting:** Vercel
 
 ## Who can see what
 
 - Libraries are private. Only the reader who owns a library can read or change it.
-- Logs are public. Anyone can read them, but only the author can add, edit or delete them.
-- A log has to belong to a book in that reader's library. The database enforces this with a foreign key, so a log can't point at a book the reader hasn't saved. Row Level Security handles who can read and write.
+- Logs are public to read, but only the author can add, edit or delete them.
+- A log must belong to a book in that reader's library, enforced by a foreign key. Row Level Security policies control who can read and write each table.
 
-## Sign up
+## Run it locally
 
-Email confirmation is off. Supabase's built-in email sender is too limited for a grader to sign up, so a new account works right away.
+1. Clone the repo and install dependencies:
 
-## How the live site was deployed
+   ```sh
+   npm install
+   ```
 
-The class GitHub organization could not connect to the free Vercel plan. So the built files are in a separate repo, `lehmann1020/bookworm-deploy`, and Vercel serves that repo.
+2. Copy the example env file and fill in your own Supabase project's values:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+   - `VITE_SUPABASE_URL`: the project URL (ends in `supabase.co`, no `/rest/v1`)
+   - `VITE_SUPABASE_ANON_KEY`: the publishable key (never the secret key)
+
+3. Start the dev server:
+
+   ```sh
+   npm run dev
+   ```
+
+The database schema is in `supabase/migrations`. The Google Books key lives only as a Supabase secret used by the `books` Edge Function.
+
+## Deployment
+
+The app is deployed on Vercel. The built files are served from a separate repo, `lehmann1020/bookworm-deploy`, because the class GitHub organization couldn't connect to the free Vercel plan.
+
+## About this project
+
+Built as an assessment project for Code Platoon's software engineering program. Planning notes are in `docs/`.

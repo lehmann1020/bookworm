@@ -11,3 +11,10 @@ dist/
 # OS
 .DS_Store
 .playwright-mcp/
+
+# local tooling
+.mcp.json
+prompt-records/
+.claude/hooks/
+.claude/settings.json
+.playwright-mcp/
