@@ -54,7 +54,7 @@ The database schema is in `supabase/migrations`. The Google Books key lives only
 
 ## Deployment
 
-The app is deployed on Vercel. The built files are served from a separate repo, `lehmann1020/bookworm-deploy`, because the class GitHub organization couldn't connect to the free Vercel plan.
+Deployed on Vercel.
 
 ## About this project
 
